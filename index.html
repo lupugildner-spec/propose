@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>慢隅法式小馆 - 幸运大转盘</title>
+    <style>
+        :root {
+            --primary-color: #d64040;
+            --cream-color: #f7e8aa;
+            --pink-color: #ff9a9e;
+        }
+        
+        body {
+            font-family: -apple-system, "SF Pro Text", sans-serif;
+            background: linear-gradient(135deg, #fff1eb 0%, #ace0f9 100%);
+            margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95); width: 90%; max-width: 380px; 
+            padding: 30px 20px; border-radius: 30px; box-shadow: 0 20px 40px rgba(0,0,0,0.1); text-align: center;
+        }
+
+        .turntable-wrapper {
+            position: relative; width: 300px; height: 300px; margin: 25px auto;
+        }
+
+        .pointer {
+            position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+            z-index: 100; width: 34px; height: 44px; background: var(--primary-color);
+            clip-path: polygon(50% 100%, 0 0, 100% 0);
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+        }
+
+        .turntable {
+            width: 100%; height: 100%; border-radius: 50%; border: 10px solid #fff;
+            position: relative; overflow: hidden; box-shadow: 0 0 20px rgba(0,0,0,0.05);
+            transition: transform 5s cubic-bezier(0.2, 0, 0.1, 1);
+            background: conic-gradient(
+                var(--cream-color) 0deg 45deg, var(--pink-color) 45deg 90deg,
+                var(--cream-color) 90deg 135deg, var(--pink-color) 135deg 180deg,
+                var(--cream-color) 180deg 225deg, var(--pink-color) 225deg 270deg,
+                var(--cream-color) 270deg 315deg, var(--pink-color) 315deg 360deg
+            );
+        }
+
+        .prize-list {
+            position: absolute; width: 100%; height: 100%; top: 0; left: 0;
+        }
+
+        .prize-item {
+            position: absolute; width: 100%; height: 100%;
+            display: flex; justify-content: center; align-items: flex-start;
+        }
+
+        .prize-content {
+            margin-top: 35px;
+            display: flex; flex-direction: column; align-items: center;
+            font-size: 14px; font-weight: bold; color: #c43a3a;
+            line-height: 1.4;
+        }
+
+        .prize-item:nth-child(even) .prize-content { color: #fff; }
+        .prize-special .prize-content { color: var(--primary-color) !important; font-size: 15px; }
+
+        .action-btn {
+            background: linear-gradient(135deg, #ff6b6b 0%, #d64040 100%);
+            color: white; border: none; padding: 16px 0; font-size: 18px;
+            border-radius: 50px; cursor: pointer; width: 100%; font-weight: bold;
+            box-shadow: 0 8px 15px rgba(214, 64, 64, 0.2); transition: 0.3s;
+            margin-top: 10px;
+        }
+        .action-btn:active { transform: translateY(2px); box-shadow: none; }
+
+        input[type="tel"] {
+            width: 100%; padding: 15px; border: 2px solid #f0f0f0; border-radius: 15px;
+            font-size: 18px; text-align: center; outline: none; box-sizing: border-box; margin-bottom: 15px;
+        }
+        
+        .page { display: none; }
+        .page.active { display: block; animation: fadeIn 0.5s ease; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* 兑换码样式 */
+        .redeem-box {
+            background: #fff5f5;
+            border: 2px dashed var(--primary-color);
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 12px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="page-login" class="page active">
+        <h2 style="color:var(--primary-color); margin-bottom: 25px;">🎡 慢隅幸运大转盘</h2>
+        <input type="tel" id="phoneInput" placeholder="请输入您的手机号" maxlength="11">
+        <button id="loginBtn" class="action-btn">进入活动</button>
+    </div>
+
+    <div id="page-game" class="page">
+        <p style="font-weight: bold; color: #d64040; margin-top: 0;">祝您好运连连！</p>
+        <div class="turntable-wrapper">
+            <div class="pointer"></div>
+            <div class="turntable" id="wheel">
+                <div class="prize-list">
+                    <div class="prize-item prize-special" style="transform: rotate(22.5deg);">
+                        <div class="prize-content"><span>★</span><span>拍</span><span>立</span><span>得</span><span>★</span></div>
+                    </div>
+                    <div class="prize-item" style="transform: rotate(67.5deg);">
+                        <div class="prize-content"><span>感</span><span>谢</span><span>参</span><span>与</span></div>
+                    </div>
+                    <div class="prize-item" style="transform: rotate(112.5deg);">
+                        <div class="prize-content"><span>经</span><span>典</span><span>拿</span><span>铁</span></div>
+                    </div>
+                    <div class="prize-item" style="transform: rotate(157.5deg);">
+                        <div class="prize-content"><span>感</span><span>谢</span><span>参</span><span>与</span></div>
+                    </div>
+                    <div class="prize-item" style="transform: rotate(202.5deg);">
+                        <div class="prize-content"><span>法</span><span>式</span><span>甜</span><span>品</span></div>
+                    </div>
+                    <div class="prize-item" style="transform: rotate(247.5deg);">
+                        <div class="prize-content"><span>感</span><span>谢</span><span>参</span><span>与</span></div>
+                    </div>
+                    <div class="prize-item" style="transform: rotate(292.5deg);">
+                        <div class="prize-content"><span>慢</span><span>隅</span><span>周</span><span>边</span></div>
+                    </div>
+                    <div class="prize-item" style="transform: rotate(337.5deg);">
+                        <div class="prize-content"><span>感</span><span>谢</span><span>参</span><span>与</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <button id="drawBtn" class="action-btn">立即抽奖</button>
+    </div>
+
+    <div id="page-result" class="page">
+        <div id="result-info" style="padding: 10px 0;"></div>
+        <button class="action-btn" onclick="location.reload()">返回</button>
+    </div>
+</div>
+
+<script>
+    const TARGET_PHONE = "18584901160"; // 必中号码
+    let currentPhone = "";
+    let isSpinning = false;
+
+    // 生成6位随机兑换码 (数字+大写字母，排除易混淆字符)
+    function generateCode() {
+        const chars = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+        let code = '';
+        for(let i = 0; i < 6; i++) {
+            code += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        return code;
+    }
+
+    document.getElementById('loginBtn').onclick = function() {
+        const phone = document.getElementById('phoneInput').value;
+        if (!/^1[3-9]\d{9}$/.test(phone)) return alert("请输入正确的11位手机号");
+        currentPhone = phone;
+        document.getElementById('page-login').classList.remove('active');
+        document.getElementById('page-game').classList.add('active');
+    };
+
+    document.getElementById('drawBtn').onclick = function() {
+        if (isSpinning) return;
+        isSpinning = true;
+        
+        const wheel = document.getElementById('wheel');
+        const baseSpins = 3600; 
+        let targetAngle = 0;
+        let isWin = false;
+
+        if (currentPhone === TARGET_PHONE) {
+            isWin = true;
+            targetAngle = baseSpins + (360 - 22.5);
+        } else {
+            const losePositions = [67.5, 157.5, 247.5, 337.5];
+            const finalPos = losePositions[Math.floor(Math.random() * losePositions.length)];
+            targetAngle = baseSpins + (360 - finalPos);
+        }
+
+        wheel.style.transform = `rotate(${targetAngle}deg)`;
+
+        setTimeout(() => {
+            document.getElementById('page-game').classList.remove('active');
+            document.getElementById('page-result').classList.add('active');
+            const info = document.getElementById('result-info');
+            
+            if (isWin) {
+                const prizeCode = generateCode();
+                info.innerHTML = `
+                    <h2 style="color:#d64040; margin-bottom:10px;">🎊 恭喜中奖！</h2>
+                    <p style="font-size:18px; margin:5px 0;">获得：<b>📸 拍立得相机</b></p>
+                    <div class="redeem-box">
+                        <small style="color:#666;">您的唯一兑换码</small><br>
+                        <strong style="font-size:28px; color:#d64040; letter-spacing:3px;">${prizeCode}</strong>
+                    </div>
+                    <p style="color:#888; font-size:12px; line-height:1.6;">
+                        请截图保存此页面<br>
+                        凭手机号及兑换码至慢隅店面领取
+                    </p>
+                `;
+            } else {
+                info.innerHTML = `
+                    <h2 style="color:#999">☕ 感谢参与</h2>
+                    <p style="color:#666;">很遗憾这次没有抽中<br>慢隅法式小馆期待您的光临</p>
+                `;
+            }
+        }, 5500);
+    };
+</script>
+
+</body>
+</html>
